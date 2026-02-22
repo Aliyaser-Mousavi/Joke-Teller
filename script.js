@@ -1,52 +1,53 @@
-window.addEventListener("load", init);
+const button = document.getElementById("button");
+const jokeText = document.getElementById("joke-text");
+const card = document.getElementById("card");
+document.addEventListener("mousemove", (e) => {
+  let xAxis = (window.innerWidth / 2 - e.pageX) / 30;
+  let yAxis = (window.innerHeight / 2 - e.pageY) / 30;
+  card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+});
 
-// GLOBAL Constatnts for DOM Manipulation
-const button = document.querySelector("#button");
-const audioElement = document.querySelector("#audio");
+const synth = window.speechSynthesis;
+let voice = null;
 
-// to associate events with functions on load
-function init() {
-  button.addEventListener("click", getJoke);
-  audioElement.addEventListener("ended", toggleButton);
+function setVoice() {
+  const voices = synth.getVoices();
+  voice =
+    voices.find((v) => v.name.includes("Google US English")) ||
+    voices.find((v) => v.lang === "en-US") ||
+    voices[0];
 }
 
-// ENABLE/DISABLE Buttons
-function toggleButton() {
-  button.disabled = !button.disabled;
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = setVoice;
+
+function speak(text) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  utterance.rate = 1;
+  utterance.onstart = () => {
+    button.disabled = true;
+  };
+  utterance.onend = () => {
+    button.disabled = false;
+  };
+  synth.speak(utterance);
 }
 
-// Pass Joke to TextToVoiceRSS API
-function tellMeJoke(joke) {
-  VoiceRSS.speech({
-    key: "b453a00cea6247e99a6e36467628505a",
-    src: joke,
-    hl: "en-us",
-    v: "Linda",
-    r: 0,
-    c: "mp3",
-    f: "44khz_16bit_stereo",
-    ssml: false,
-  });
-}
-
-// fetch joke from Joke API
 async function getJoke() {
-  let joke = "";
   const apiURL =
-    "https://v2.jokeapi.dev/joke/Programming,Miscellaneous,Dark,Pun,Spooky,Christmas?blacklistFlags=nsfw,religious,political,racist,sexist,explicit";
+    "https://v2.jokeapi.dev/joke/Any?blacklistFlags=nsfw,political,racist";
   try {
+    jokeText.innerText = "SYNCHRONIZING...";
     const response = await fetch(apiURL);
     const data = await response.json();
-    if (data.setup) {
-      joke = `${data.setup} ... ${data.delivery}`;
-    } else {
-      joke = data.joke;
-    }
-    // TextToVoice RSS
-    tellMeJoke(joke);
-    // call to toggle Button
-    toggleButton();
-  } catch (error) {
-    console.error("Something went wrong! ", error);
+    const joke = data.setup ? `${data.setup} ... ${data.delivery}` : data.joke;
+    jokeText.innerText = joke;
+    speak(joke);
+  } catch (e) {
+    jokeText.innerText = "CONNECTION ERROR.";
+    button.disabled = false;
   }
 }
+
+button.addEventListener("click", getJoke);
+setVoice();

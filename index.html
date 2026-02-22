@@ -3,17 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Joke Bot</title>
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <title>Mars-Joke</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
   <body>
-    <div class="container">
-      <button id="button">Make Me Laugh!</button>
-      <audio id="audio" controls hidden></audio>
-    </div>
-    <!-- Script -->
-    <script src="voice.js"></script>
+    <div class="quantum-canvas"></div>
+    <div class="light-emitter"></div>
+
+    <main class="viewport">
+      <div class="master-card" id="card">
+        <div class="card-glow"></div>
+
+        <div class="avatar-section">
+          <div class="energy-circle"></div>
+          <img src="./robot.gif" alt="AI Robot" class="robot-face" />
+          <div class="voice-sync" id="viz">
+            <span></span><span></span><span></span><span></span><span></span
+            ><span></span>
+          </div>
+        </div>
+
+        <div class="info-gate">
+          <h1 class="logo">Mars<span>_</span>Joke</h1>
+          <div class="joke-display">
+            <p id="joke-text">Waiting for neural synchronization...</p>
+          </div>
+        </div>
+
+        <div class="control-unit">
+          <button id="button">
+            <span class="btn-ripple"></span>
+            <span class="btn-label">Make me laugh</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
     <script src="script.js"></script>
   </body>
 </html>
